@@ -1,0 +1,9 @@
+.venv/
+.pixi/
+pixi.lock
+*.mojopkg
+__pycache__/
+.bench_parse
+docs/api.json
+docs/api.html
+docs/site/
