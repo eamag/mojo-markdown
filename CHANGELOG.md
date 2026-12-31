@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.1 — 2026-12-31
+
+- **Mojo 1.3 compatibility**:
+  - Updated `String.find()` / `String.rfind()` call sites for `Optional[Int]` returns (`.or_else(-1)`).
+  - Replaced `InlineArray` with `Array` and `StringSlice` with `StringSpan`.
+  - Fixed aliasing on `rendered = checkbox + rendered` in `render.mojo` and removed an unused `^` transfer in `block.mojo`.
+  - Bumped `mojo` constraint to `>=1.3,<2` in `pixi.toml` and `recipe.yaml`.
+  - All 137 unit tests, fuzz runner, benchmark build, and CommonMark conformance (`643/652`, 98.6%) pass with zero warnings.
+
 ## 0.3.0 — 2026-11-28
 
 - **GitHub Flavored Markdown (GFM) extensions**:

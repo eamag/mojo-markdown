@@ -227,7 +227,7 @@ def _alert_type(tree: BlockTree, idx: Int) -> String:
         if not ((b >= 0x41 and b <= 0x5A) or (b >= 0x61 and b <= 0x7A)):
             return String("")
         token += byte_char(to_lower_byte(b))
-    if _ALERT_TYPES.find(" " + token + " ") < 0:
+    if _ALERT_TYPES.find(" " + token + " ").or_else(-1) < 0:
         return String("")
     return token^
 
@@ -263,7 +263,7 @@ def _render_alert(
     opts: MarkdownOptions,
 ) raises -> String:
     var text = tree.nodes[tree.nodes[idx].children[0]].text
-    var marker_end = text.find("]") + 1
+    var marker_end = text.find("]").or_else(-1) + 1
     var rest = _strip_leading_ws(
         sub_string(text, marker_end, text.byte_length())
     )
@@ -324,7 +324,8 @@ def _render_item(
                         String("<p>") + checkbox + String(rendered[byte=3:])
                     )
                 else:
-                    rendered = checkbox + rendered
+                    var tmp = checkbox + rendered
+                    rendered = tmp^
             body += rendered
     return String("<li>") + body + "</li>\n"
 
@@ -524,7 +525,7 @@ def _normalize_newlines(source: String) -> String:
     while k < n:
         if bytes[k] == 0x0D:
             if k > run:
-                out += String(StringSlice(unsafe_from_utf8=bytes[run:k]))
+                out += String(StringSpan(unsafe_from_utf8=bytes[run:k]))
             out += "\n"
             if k + 1 < n and bytes[k + 1] == NEWLINE:
                 k += 2
@@ -534,7 +535,7 @@ def _normalize_newlines(source: String) -> String:
         else:
             k += 1
     if n > run:
-        out += String(StringSlice(unsafe_from_utf8=bytes[run:n]))
+        out += String(StringSpan(unsafe_from_utf8=bytes[run:n]))
     return out^
 
 
@@ -609,13 +610,13 @@ def _extract_footnote_defs(
                         or _contains_lower(line, String("</textarea>"))
                     )
                 elif html_type == 2:
-                    done = line.find("-->") >= 0
+                    done = line.find("-->").or_else(-1) >= 0
                 elif html_type == 3:
-                    done = line.find("?>") >= 0
+                    done = line.find("?>").or_else(-1) >= 0
                 elif html_type == 4:
-                    done = line.find(">") >= 0
+                    done = line.find(">").or_else(-1) >= 0
                 elif html_type == 5:
-                    done = line.find("]]>") >= 0
+                    done = line.find("]]>").or_else(-1) >= 0
                 if done:
                     html_type = 0
                 prev_blank = is_blank
@@ -717,7 +718,7 @@ def _render_footnotes_section(
             backrefs += (
                 '" class="footnote-backref" data-footnote-backref>&#8617;</a>'
             )
-        var p = inner.rfind("</p>")
+        var p = inner.rfind("</p>").or_else(-1)
         if p >= 0:
             inner = (
                 String(inner[byte=0:p])

@@ -13,12 +13,12 @@ from markdown import (
 
 
 def assert_contains(haystack: String, needle: String) raises:
-    if haystack.find(needle) < 0:
+    if haystack.find(needle).or_else(-1) < 0:
         raise Error("expected to find:\n" + needle + "\nin:\n" + haystack)
 
 
 def assert_not_contains(haystack: String, needle: String) raises:
-    if haystack.find(needle) >= 0:
+    if haystack.find(needle).or_else(-1) >= 0:
         raise Error("expected NOT to find:\n" + needle + "\nin:\n" + haystack)
 
 

@@ -103,7 +103,7 @@ def _snippet(source: Span[UInt8, _], offset: Int) -> String:
     var out = String()
     if cut_left:
         out += "..."
-    out += String(StringSlice(unsafe_from_utf8=source[win_start:win_end]))
+    out += String(StringSpan(unsafe_from_utf8=source[win_start:win_end]))
     if cut_right:
         out += "..."
     return out^

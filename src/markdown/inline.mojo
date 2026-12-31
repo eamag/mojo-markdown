@@ -180,11 +180,11 @@ def _code_span(
     for k in range(start + m, close):
         if bytes[k] == NEWLINE:
             if k > run:
-                content += String(StringSlice(unsafe_from_utf8=bytes[run:k]))
+                content += String(StringSpan(unsafe_from_utf8=bytes[run:k]))
             content += " "
             run = k + 1
     if close > run:
-        content += String(StringSlice(unsafe_from_utf8=bytes[run:close]))
+        content += String(StringSpan(unsafe_from_utf8=bytes[run:close]))
     var cb = content.as_bytes()
     var strip = False
     if len(cb) >= 2 and cb[0] == SPACE and cb[len(cb) - 1] == SPACE:
@@ -502,7 +502,7 @@ def _strip_tags(html: String) -> String:
                     while e < j and bytes[e] != QUOTE:
                         e += 1
                     out += String(
-                        StringSlice(unsafe_from_utf8=bytes[alt_start:e])
+                        StringSpan(unsafe_from_utf8=bytes[alt_start:e])
                     )
             i = j + 1
         else:
@@ -1069,7 +1069,7 @@ def _tokenize(
             while k > 0 and tb[k - 1] == SPACE:
                 k -= 1
             var spaces = len(tb) - k
-            var trimmed = String(StringSlice(unsafe_from_utf8=tb[0:k]))
+            var trimmed = String(StringSpan(unsafe_from_utf8=tb[0:k]))
             text = trimmed^
             _flush_text(chunks, text)
             if spaces >= 2:

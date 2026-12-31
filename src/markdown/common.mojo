@@ -157,7 +157,7 @@ def sub_string(s: String, start: Int, end: Int) -> String:
         b = len(bytes)
     if a >= b:
         return String()
-    return String(StringSlice(unsafe_from_utf8=bytes[a:b]))
+    return String(StringSpan(unsafe_from_utf8=bytes[a:b]))
 
 
 comptime _ASCII_CHARS: StaticString = (
@@ -174,10 +174,10 @@ def byte_char(b: UInt8) -> String:
     var idx = Int(b)
     if idx < 128:
         return String(
-            StringSlice(unsafe_from_utf8=_ASCII_CHARS.as_bytes()[idx : idx + 1])
+            StringSpan(unsafe_from_utf8=_ASCII_CHARS.as_bytes()[idx : idx + 1])
         )
-    var buf: InlineArray[UInt8, 1] = [b]
-    return String(StringSlice(unsafe_from_utf8=Span(buf)))
+    var buf: Array[UInt8, 1] = [b]
+    return String(StringSpan(unsafe_from_utf8=Span(buf)))
 
 
 def append_codepoint(mut out: String, cp_in: Int):
@@ -204,7 +204,7 @@ def append_codepoint(mut out: String, cp_in: Int):
         buf.append(UInt8(0x80 | ((cp >> 12) & 0x3F)))
         buf.append(UInt8(0x80 | ((cp >> 6) & 0x3F)))
         buf.append(UInt8(0x80 | (cp & 0x3F)))
-    out += String(StringSlice(unsafe_from_utf8=Span(buf)))
+    out += String(StringSpan(unsafe_from_utf8=Span(buf)))
 
 
 def escape_html(s: String) -> String:
@@ -218,7 +218,7 @@ def escape_html(s: String) -> String:
         var b = bytes[i]
         if b == AMP or b == LT or b == GT or b == QUOTE:
             if i > run:
-                out += String(StringSlice(unsafe_from_utf8=bytes[run:i]))
+                out += String(StringSpan(unsafe_from_utf8=bytes[run:i]))
             if b == AMP:
                 out += "&amp;"
             elif b == LT:
@@ -233,7 +233,7 @@ def escape_html(s: String) -> String:
     if not changed:
         return s.copy()
     if i > run:
-        out += String(StringSlice(unsafe_from_utf8=bytes[run:i]))
+        out += String(StringSpan(unsafe_from_utf8=bytes[run:i]))
     return out^
 
 
@@ -267,13 +267,13 @@ def encode_url(s: String) -> String:
             var run = i
             while i < len(bytes) and _href_safe(bytes[i]):
                 i += 1
-            out += String(StringSlice(unsafe_from_utf8=bytes[run:i]))
+            out += String(StringSpan(unsafe_from_utf8=bytes[run:i]))
             continue
         var buf = List[UInt8]()
         buf.append(UInt8(0x25))
         buf.append(hex_digits[Int(b >> 4)])
         buf.append(hex_digits[Int(b & 0x0F)])
-        out += String(StringSlice(unsafe_from_utf8=Span(buf)))
+        out += String(StringSpan(unsafe_from_utf8=Span(buf)))
         i += 1
     return out^
 
@@ -760,5 +760,5 @@ def resolve_refs(s: String) -> String:
             out += byte_char(bytes[i])
             i += 1
         else:
-            out += String(StringSlice(unsafe_from_utf8=bytes[run:i]))
+            out += String(StringSpan(unsafe_from_utf8=bytes[run:i]))
     return out^

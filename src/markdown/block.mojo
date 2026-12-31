@@ -147,12 +147,12 @@ def _preprocess(source: String) -> List[String]:
     while i < n:
         var b = bytes[i]
         if b == NEWLINE:
-            out.append(String(StringSlice(unsafe_from_utf8=Span(buf))))
+            out.append(String(StringSpan(unsafe_from_utf8=Span(buf))))
             buf.clear()
             col = 0
             i += 1
         elif b == UInt8(0x0D):
-            out.append(String(StringSlice(unsafe_from_utf8=Span(buf))))
+            out.append(String(StringSpan(unsafe_from_utf8=Span(buf))))
             buf.clear()
             col = 0
             if i + 1 < n and bytes[i + 1] == NEWLINE:
@@ -176,7 +176,7 @@ def _preprocess(source: String) -> List[String]:
             col += 1
             i += 1
     if len(buf) > 0:
-        out.append(String(StringSlice(unsafe_from_utf8=Span(buf))))
+        out.append(String(StringSpan(unsafe_from_utf8=Span(buf))))
     return out^
 
 
@@ -580,7 +580,7 @@ def _html_block_type(line: String) -> Int:
         or name == "textarea"
     ):
         return 1
-    if String(_BLOCK_TAGS).find(" " + name + " ") >= 0:
+    if String(_BLOCK_TAGS).find(" " + name + " ").or_else(-1) >= 0:
         return 6
     # Type 7: a complete tag, alone on its line (cannot interrupt a
     # paragraph — callers treat 7 specially).
@@ -894,7 +894,7 @@ struct _Parser(Copyable, Movable):
                 var align = String()
                 if k < len(delim.aligns):
                     align = delim.aligns[k].copy()
-                var cell = self._new_cell(cells[k], align^)
+                var cell = self._new_cell(cells[k], align)
                 self.nodes[row].children.append(cell)
             self.nodes[tbl].children.append(row)
             i += 1
@@ -1102,13 +1102,13 @@ struct _Parser(Copyable, Movable):
                     or _contains_lower(lines[i], String("</textarea>"))
                 )
             elif html_type == 2:
-                done = lines[i].find("-->") >= 0
+                done = lines[i].find("-->").or_else(-1) >= 0
             elif html_type == 3:
-                done = lines[i].find("?>") >= 0
+                done = lines[i].find("?>").or_else(-1) >= 0
             elif html_type == 4:
-                done = lines[i].find(">") >= 0
+                done = lines[i].find(">").or_else(-1) >= 0
             elif html_type == 5:
-                done = lines[i].find("]]>") >= 0
+                done = lines[i].find("]]>").or_else(-1) >= 0
             i += 1
             if done:
                 break
